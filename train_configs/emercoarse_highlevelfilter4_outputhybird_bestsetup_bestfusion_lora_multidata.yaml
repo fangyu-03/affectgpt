@@ -1,0 +1,111 @@
+## 多数据集混合训一个 LoRA（一次训练、多数据集）
+## 与 emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora.yaml 相比，
+## 仅在 datasets 下列出多个数据集，训练时会合并成一个训练集，无需每个数据集各训一遍。
+## 使用：python train.py --cfg-path train_configs/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_multidata.yaml
+
+model:
+  arch: affectgpt
+  model_type: pretrain_vicuna
+  frozen_video_proj: False
+  frozen_video_Qformer: False
+  frozen_audio_Qformer: False
+  frozen_audio_proj: False
+  frozen_multi_Qformer: False
+  frozen_multi_llama_proj: False
+  frozen_llm: False
+  multi_fusion_type: attention
+  video_fusion_type: attention
+  audio_fusion_type: attention
+  image_fusion_type: mean
+  ckpt:   ""
+  ckpt_2: ""
+  ckpt_3: "output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lz/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lz_20250110100/checkpoint_000060_loss_0.480.pth"
+  lora_r: 16
+  use_hierarchical_lora: False
+  lora_select_ratio: 0.33
+  llama_model: "Qwen25"
+  acoustic_encoder: "HUBERT_LARGE"
+  visual_encoder: "CLIP_VIT_LARGE"
+  num_audio_query_token: 1
+  num_video_query_token: 1
+  num_multi_query_token: 1
+  num_image_query_token: 1
+  max_length: 1024
+  vis_processor:
+    train:
+      name: "alpro_video_train"
+      n_frms: 8
+      image_size: 224
+  text_processor:
+    train:
+      name: "blip_caption"
+  img_processor:
+    train:
+      name: "blip2_image_train"
+      image_size: 224
+
+# 多数据集：下面列出的都会合并成一个训练集，一次训练一个 LoRA
+datasets:
+  mercaptionplus:
+    data_type: video
+    face_or_frame: 'multiface_audio_face_text'
+    label_type: 'hybird'
+  meld:
+    data_type: video
+    face_or_frame: 'multiface_audio_face_text'
+    label_type: 'hybird'
+  iemocapfour:
+    data_type: video
+    face_or_frame: 'multiface_audio_face_text'
+    label_type: 'hybird'
+  # 需要更多数据集时按同样格式追加即可，例如：
+  # cmumosi:
+  #   data_type: video
+  #   face_or_frame: 'multiface_audio_face_text'
+  #   label_type: 'hybird'
+
+run:
+  task: video_text_pretrain
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 2e-5
+  min_lr: 1e-5
+  warmup_lr: 1e-6
+  weight_decay: 0.05
+  max_epoch: 30
+  iters_per_epoch: 5000
+  warmup_steps: 1000
+  batch_size_train: 3
+  batch_size_eval: 3
+  seed: 42
+  num_workers: 4
+  amp: True
+  resume_ckpt_path: null
+  evaluate: False
+  train_splits: ["train"]
+  device: "cuda"
+  world_size: 1
+  dist_url: "env://"
+  distributed: True
+
+inference:
+  task: video_text_pretrain
+  vis_processor:
+    train:
+      name: "alpro_video_eval"
+      n_frms: 8
+      image_size: 224
+  text_processor:
+    train:
+      name: "blip_caption"
+  img_processor:
+    train:
+      name: "blip2_image_eval"
+      image_size: 224
+  face_or_frame: 'xxx'
+  base_root: 'output/results'
+  ckpt_root: xxx
+  ckpt_name: xxx
+  test_epoch: xxx
+  test_epochs: xxx-xxx
+  skip_epoch: 1
+  gpu: 0

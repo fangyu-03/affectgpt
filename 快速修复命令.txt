@@ -1,0 +1,10 @@
+# 快速修复 huggingface-hub 版本（仅修改这一个包）
+
+# 方法1：直接降级（如果有网络，推荐）
+pip install "huggingface-hub==0.36.2" --force-reinstall --no-deps --user
+
+# 方法2：使用脚本
+bash fix_huggingface_hub.sh
+
+# 验证
+python -c "from transformers import AutoTokenizer; print('OK')"

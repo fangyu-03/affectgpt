@@ -1,0 +1,13 @@
+# AffectGPT 作者声明环境 (My Dependencies - 复现用，未测试其他环境)
+# 来源: 作者 README / 文档 | 仓库 https://github.com/zeroQiaoba/AffectGPT
+# Python == 3.10, CUDA == 12.1
+
+# 1. 先装 PyTorch 2.4.0 + CUDA 12.1（必须用下面命令，不要用此文件 pip install）
+#    pip install torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cu121
+
+# 2. 再装以下版本（按顺序可减少冲突）
+transformers==4.49.0
+tokenizers==0.21.0
+vllm==0.6.1
+
+# 其余依赖按项目需要安装（如 scipy, tqdm, pandas, numpy 等），版本以与上面兼容为准

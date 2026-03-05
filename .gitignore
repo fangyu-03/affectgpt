@@ -1,0 +1,39 @@
+# IDE
+.idea/
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# cache / temp
+.cache/
+tmp/
+*.log
+*.tmp
+*.swp
+*~
+
+# big folders (your project)
+dataset/
+output/
+
+# experiment artifacts (if you have)
+runs/
+checkpoints/
+wandb/
+mlruns/
+
+# model weights / large binaries
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.npz
+*.npy
+
+# keep small index json for safetensors
+!*.safetensors.index.json

@@ -1,0 +1,102 @@
+## 开放词汇：仅用 MERCaptionPlus 训练；OVMERDPlus 仅做推理与评估（零样本）
+## 使用：python train.py --cfg-path train_configs/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus.yaml
+## 推理/评估：inference_hybird.py --dataset=OVMERDPlus 等，evaluation_ovmerd_precision_recall_wf.py
+
+model:
+  arch: affectgpt
+  model_type: pretrain_vicuna
+  frozen_video_proj: False
+  frozen_video_Qformer: False
+  frozen_audio_Qformer: False
+  frozen_audio_proj: False
+  frozen_multi_Qformer: False
+  frozen_multi_llama_proj: False
+  frozen_llm: False
+  multi_fusion_type: attention
+  video_fusion_type: attention
+  audio_fusion_type: attention
+  image_fusion_type: mean
+  ckpt:   ""
+  ckpt_2: ""
+  ckpt_3: "output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lz/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lz_20250110100/checkpoint_000060_loss_0.480.pth"
+  lora_r: 16
+  use_hierarchical_lora: False
+  lora_select_ratio: 0.33
+  llama_model: "Qwen25"
+  acoustic_encoder: "HUBERT_LARGE"
+  visual_encoder: "CLIP_VIT_LARGE"
+  num_audio_query_token: 1
+  num_video_query_token: 1
+  num_multi_query_token: 1
+  num_image_query_token: 1
+  max_length: 1024
+  vis_processor:
+    train:
+      name: "alpro_video_train"
+      n_frms: 8
+      image_size: 224
+  text_processor:
+    train:
+      name: "blip_caption"
+  img_processor:
+    train:
+      name: "blip2_image_train"
+      image_size: 224
+
+# 训练仅用 MERCaptionPlus；OVMERDPlus 不参与训练，仅用于推理与评估
+datasets:
+  mercaptionplus:
+    data_type: video
+    face_or_frame: 'multiface_audio_face_text'
+    label_type: 'hybird'
+
+run:
+  task: video_text_pretrain
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 2e-5
+  min_lr: 1e-5
+  warmup_lr: 1e-6
+  weight_decay: 0.05
+  max_epoch: 60
+  iters_per_epoch: 5000
+  warmup_steps: 1000
+  batch_size_train: 1
+  batch_size_eval: 3
+  seed: 42
+  num_workers: 4
+  amp: True
+  resume_ckpt_path: "output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus_20260226151/checkpoint_000044_loss_0.170.pth"
+  evaluate: False
+  train_splits: ["train"]
+  device: "cuda"
+  world_size: 1
+  dist_url: "env://"
+  distributed: True
+  # resume 时复用原 run 目录，使 31–60 轮 checkpoint 与 1–30 轮保存在同一目录
+  job_id: "emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus_20260226151"
+  # 方向一 LoRA-ESC：启用情绪语义对比损失（需 mercaptionplus 等带 ovlabel 的数据）
+  use_lora_esc: True
+  lora_esc_weight: 0.1
+
+inference:
+  task: video_text_pretrain
+  vis_processor:
+    train:
+      name: "alpro_video_eval"
+      n_frms: 8
+      image_size: 224
+  text_processor:
+    train:
+      name: "blip_caption"
+  img_processor:
+    train:
+      name: "blip2_image_eval"
+      image_size: 224
+  face_or_frame: 'xxx'
+  base_root: 'output/results'
+  ckpt_root: xxx
+  ckpt_name: xxx
+  test_epoch: xxx
+  test_epochs: xxx-xxx
+  skip_epoch: 1
+  gpu: 0
