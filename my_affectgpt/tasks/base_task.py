@@ -84,7 +84,7 @@ class BaseTask:
                     emb, label_indices, self._lora_esc_matrix.to(emb.device),
                     temperature=0.07, high_sim_threshold=0.5, low_sim_threshold=0.3,
                 )
-                weight = config.run_cfg.get("lora_esc_weight", 0.1)
+                weight = config.run_cfg.get("lora_esc_weight", 0.5)
                 loss = loss + weight * loss_esc
             except Exception as e:
                 logging.warning("LoRA-ESC 对比损失计算跳过: %s", e)

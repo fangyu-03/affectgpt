@@ -76,7 +76,7 @@ run:
   job_id: "emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus_20260226151"
   # 方向一 LoRA-ESC：启用情绪语义对比损失（需 mercaptionplus 等带 ovlabel 的数据）
   use_lora_esc: True
-  lora_esc_weight: 0.1
+  lora_esc_weight: 0.5
 
 inference:
   task: video_text_pretrain

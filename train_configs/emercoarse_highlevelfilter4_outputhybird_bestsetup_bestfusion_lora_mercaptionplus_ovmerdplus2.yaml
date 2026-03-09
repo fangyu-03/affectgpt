@@ -7,12 +7,12 @@
 model:
   arch: affectgpt_mef
   model_type: pretrain_vicuna
-  frozen_video_proj: False
-  frozen_video_Qformer: False
-  frozen_audio_Qformer: False
-  frozen_audio_proj: False
-  frozen_multi_Qformer: False
-  frozen_multi_llama_proj: False
+  frozen_video_proj: True
+  frozen_video_Qformer: True
+  frozen_audio_Qformer: True
+  frozen_audio_proj: True
+  frozen_multi_Qformer: True
+  frozen_multi_llama_proj: True
   frozen_llm: False
   multi_fusion_type: attention
   video_fusion_type: attention
@@ -20,7 +20,7 @@ model:
   image_fusion_type: mean
   ckpt:   ""
   ckpt_2: ""
-  ckpt_3: "output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus_20260226151/checkpoint_000044_loss_0.170.pth"
+  ckpt_3: "output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus_1_05/checkpoint_000060_loss_0.298.pth"
   lora_r: 16
   use_hierarchical_lora: False
   lora_select_ratio: 0.33
@@ -55,14 +55,15 @@ run:
   output_dir: "/data2/zxd/AffectGPT/AffectGPT/AffectGPT/output/emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus2"
   task: video_text_pretrain
   lr_sched: "linear_warmup_cosine_lr"
-  init_lr: 2e-5
+  init_lr: 1.5e-5
   min_lr: 1e-5
   warmup_lr: 1e-6
   weight_decay: 0.05
   max_epoch: 60
   iters_per_epoch: 5000
   warmup_steps: 1000
-  batch_size_train: 1
+  batch_size_train: 2
+  accum_grad_iters: 2
   batch_size_eval: 3
   seed: 42
   num_workers: 4
@@ -76,7 +77,7 @@ run:
   distributed: True
   job_id: "emercoarse_highlevelfilter4_outputhybird_bestsetup_bestfusion_lora_mercaptionplus_ovmerdplus2"
   use_lora_esc: True
-  lora_esc_weight: 0.1
+  lora_esc_weight: 0.5
 
 inference:
   task: video_text_pretrain
@@ -100,3 +101,5 @@ inference:
   test_epochs: xxx-xxx
   skip_epoch: 1
   gpu: 0
+  max_new_tokens: 512
+  temperature: 0.7
