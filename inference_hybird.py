@@ -25,6 +25,7 @@ import sys
 import types
 import time
 import glob
+import traceback
 import argparse
 import importlib.abc
 import importlib.machinery
@@ -132,9 +133,9 @@ def get_ckpt3_candidates(ckpt3_root, inference_cfg):
         return [ckpts[0]]
     
     elif inference_cfg.test_epochs == 'xxx-xxx':
-        last_ckpt = sorted(glob.glob("%s/*.pth" %(ckpt3_root)))[-1]
-        last_epoch=  int(last_ckpt.split('_')[-3])
-        assert last_epoch > 10, f'Error: too less training time to conduct automatic inference!'
+        pths = [p for p in glob.glob("%s/*.pth" %(ckpt3_root)) if 'checkpoint_' in os.path.basename(p) and 'best' not in os.path.basename(p)]
+        assert len(pths) > 0, f'Error: no checkpoint found in {ckpt3_root}'
+        last_ckpt = sorted(pths)[-1]
         return [last_ckpt]
     
     else:
@@ -361,15 +362,18 @@ if __name__ == "__main__":
                     prompt = dataset_cls.get_prompt_for_multimodal(face_or_frame, subtitle, user_message)
                     
                     # 生成参数说明：
-                    # - max_new_tokens：限制输出长度（自由文本输出可能较长）
-                    # - max_length：token 总长上限（包含输入 prompt + 输出）
+                    # - max_new_tokens：限制输出长度（情绪识别通常较短，512 可减少跑题）
+                    # - temperature：越低越确定，0.7 比 1.0 更稳定
+                    max_new_tokens = int(inference_cfg.get("max_new_tokens", 1200))
+                    temperature = float(inference_cfg.get("temperature", 1.0))
                     response = chat.answer_sample(prompt=prompt, img_list=img_list,
-                                                num_beams=1, temperature=1, do_sample=True, top_p=0.9, 
-                                                max_new_tokens=1200, max_length=2000) # llama: max_token_num=2048
+                                                num_beams=1, temperature=temperature, do_sample=True, top_p=0.9, 
+                                                max_new_tokens=max_new_tokens, max_length=2000)
                     name2reason[name] = response
                     print (response)
                 except Exception as e:
-                    print (f'Warning: skip sample {name} due to: {e}')
+                    print (f'Warning: skip sample {name} due to: {e}', flush=True)
+                    traceback.print_exc()
                     # 兜底策略：遇到坏样本（例如 face .npy 损坏）时，用占位标签继续，避免整轮推理中断
                     name2reason[name] = 'neutral'  # face .npy 损坏等，用占位标签继续
 
